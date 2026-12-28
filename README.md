@@ -20,67 +20,84 @@ This repository is a **reproducible research workbench** for studying, fine-tuni
 - **Large Reasoning Models (LRMs)** (Qwen3-Thinking, DeepSeek-R1-Distill, Phi-4-mini-reasoning)
 - **Small Language Models (SLMs)** (Phi-3.5-mini, Gemma-3-1B, SmolLM3-3B)
 
-Every experiment is driven by a YAML configuration, orchestrated through a single modular Python package, and evaluated with both intrinsic (perplexity) and extrinsic (ROUGE, BLEU, generation-strategy comparison) metrics. The codebase is intentionally small so that each architectural idea can be read end-to-end. The work is positioned as a **systems-level empirical survey of LLM architecture design**: rather than proposing a new model, it characterises the architectural primitives, the fine-tuning pipelines, and the evaluation behaviour of each family under a fixed data pipeline and a fixed evaluation protocol. The repository contributes (i) a taxonomy of architectural families mapped to the design problems they solve, (ii) a documentation of modern components (tokenizers, attention variants, positional encodings, normalization and activation functions), (iii) a unified implementation across `transformers` and `peft` that runs every architecture through the same fine-tuning and evaluation pipeline, and (iv) a fully reproducible engineering pipeline with YAML-driven orchestration, chat-template awareness, and a shared evaluation suite. It is designed to be the **architecture companion** to the *A Survey of LLM Fine-Tuning Optimization* project.
+Every experiment is driven by a YAML configuration, orchestrated through a single modular Python package, and evaluated with both intrinsic (perplexity) and extrinsic (ROUGE, BLEU, generation-strategy comparison) metrics. The codebase is intentionally small so that each architectural idea can be read end-to-end. The work is positioned as a **systems-level empirical survey of LLM architecture design**: rather than proposing a new model, it characterises the architectural primitives, the fine-tuning pipelines, and the evaluation behaviour of each family under a fixed data pipeline and a fixed evaluation protocol. The repository contributes:
 
-**Keywords:** LLM architectures, GPT, Mixture-of-Experts, hybrid SSM, Mamba, Large Reasoning Models, Small Language Models, attention mechanisms, positional encodings, tokenization, empirical survey, reproducible ML.
+* **Architectural taxonomy:** A mapping of architectural families to the specific design problems they solve.
+* **Component documentation:** Detailed reference covering modern LLM components, including tokenizers, attention variants, positional encodings, normalization, and activation functions.
+* **Unified implementation:** A consistent interface across `transformers` and `peft` that runs every architecture through the same fine-tuning and evaluation pipeline.
+* **Reproducible engineering pipeline:** End-to-end reproducibility through YAML-driven orchestration, chat-template awareness, and a shared evaluation suite.
 
 ---
 
 ## Table of Contents
 
 - [Abstract](#abstract)
-- [1. Introduction and Research Context](#1-introduction-and-research-context)
-  - [1.1 Objective](#11-objective)
-  - [1.2 Contributions](#12-contributions)
-- [2. Foundations](#2-foundations)
+- [1. Introduction](#1-introduction)
+  - [1.1 Motivation](#11-motivation)
+  - [1.2 Objective and Research Gap](#12-objective-and-research-gap)
+  - [1.3 Contributions](#13-contributions)
+- [2. Foundations and Related Work](#2-foundations-and-related-work)
   - [2.1 Large Language Model (LLM)](#21-large-language-model-llm)
   - [2.2 LLMs Components](#22-llms-components)
+    - [2.2.1 Tokenization](#221-tokenization)
+    - [2.2.2 Attention Mechanisms](#222-attention-mechanisms)
+    - [2.2.3 Positional Encodings](#223-positional-encodings)
+    - [2.2.4 Architecture](#224-architecture)
+    - [2.2.5 Normalization and Activation Functions](#225-normalization-and-activation-functions)
   - [2.3 LLMs Model Selection](#23-llms-model-selection)
   - [2.4 LLMs Suffix Syntax](#24-llms-suffix-syntax)
   - [2.5 Fine-Tuning LLMs](#25-fine-tuning-llms)
   - [2.6 HuggingFace API Parameters](#26-huggingface-api-parameters)
-- [3. Approach](#3-approach)
-  - [3.1 Survey Methodology](#31-survey-methodology)
-  - [3.2 Fixed Backbone and Fixed Data Pipeline](#32-fixed-backbone-and-fixed-data-pipeline)
-  - [3.3 Cross-Family Benchmark Protocol](#33-cross-family-benchmark-protocol)
-- [4. Model Family Taxonomy](#4-model-family-taxonomy)
-- [5. Models Surveyed](#5-models-surveyed)
-- [6. Evaluation](#6-evaluation)
-  - [6.1 Evaluation Metrics](#61-evaluation-metrics)
-  - [6.2 Fine-Tuning Results](#62-fine-tuning-results)
-  - [6.3 Evaluation Results](#63-evaluation-results)
-  - [6.4 Generation-Strategy Comparison](#64-generation-strategy-comparison)
-  - [6.5 Technical Reference](#65-technical-reference)
-- [7. Repository Structure](#7-repository-structure)
-- [8. Getting Started](#8-getting-started)
-  - [8.1 Prerequisites](#81-prerequisites)
-  - [8.2 Kaggle API Credentials](#82-kaggle-api-credentials)
-  - [8.3 Environment Installation](#83-environment-installation)
-  - [8.4 Data Preparation](#84-data-preparation)
-  - [8.5 Running Experiments](#85-running-experiments)
-- [9. Configuration Reference](#9-configuration-reference)
-- [10. Conclusion](#10-conclusion)
-- [11. References](#11-references)
-- [12. License](#12-license)
-- [13. About](#13-about)
+- [3. System Overview](#3-system-overview)
+- [4. Methodology](#4-methodology)
+  - [System Context](#system-context)
+  - [4.1 Survey Methodology](#41-survey-methodology)
+  - [4.2 Fixed Backbone and Fixed Data Pipeline](#42-fixed-backbone-and-fixed-data-pipeline)
+  - [4.3 Cross-Family Benchmark Protocol](#43-cross-family-benchmark-protocol)
+  - [4.4 Model Family Taxonomy](#44-model-family-taxonomy)
+  - [4.5 Models Surveyed](#45-models-surveyed)
+  - [4.6 Evaluation Metrics](#46-evaluation-metrics)
+  - [4.7 Fine-Tuning Results](#47-fine-tuning-results)
+  - [4.8 Evaluation Results](#48-evaluation-results)
+  - [4.9 Generation-Strategy Comparison](#49-generation-strategy-comparison)
+- [5. Repository Structure, Installation, Usage, Configuration, and Reproducibility](#5-repository-structure-installation-usage-configuration-and-reproducibility)
+  - [5.1 Repository Structure](#51-repository-structure)
+  - [5.2 Prerequisites](#52-prerequisites)
+  - [5.3 Kaggle API Credentials](#53-kaggle-api-credentials)
+  - [5.4 Environment Installation](#54-environment-installation)
+  - [5.5 Data Preparation](#55-data-preparation)
+  - [5.6 Running Experiments](#56-running-experiments)
+  - [5.7 Configuration Reference](#57-configuration-reference)
+  - [5.8 Reproducibility](#58-reproducibility)
+- [6. Conclusion](#6-conclusion)
+- [7. Ethics and Intended Use](#7-ethics-and-intended-use)
+- [8. References](#8-references)
+- [9. License](#9-license)
+- [About](#about)
 
 ---
 
-## 1. Introduction and Research Context
+## 1. Introduction
 
-Welcome to this comprehensive tutorial on Large Language Models (LLMs). This notebook serves as a practical guide to understanding, fine-tuning, optimizing, and evaluating state-of-the-art LLMs. The content explores the architectural foundations of modern language models, dives into various fine-tuning techniques, and implements hands-on experiments with different model families.
+This repository is a comprehensive tutorial and reproducible research workbench for understanding, fine-tuning, optimizing, and evaluating state-of-the-art Large Language Models (LLMs). The content explores the architectural foundations of modern language models, dives into various fine-tuning techniques, and implements hands-on experiments with different model families.
 
 Large Language Models represent a paradigm shift in artificial intelligence, enabling machines to understand, generate, and manipulate human language with unprecedented sophistication. These models have evolved from simple pattern matchers to complex reasoning systems capable of handling diverse tasks across multiple domains.
 
-This tutorial covers:
+The workbench covers:
 
-- Dive deep into specific LLMs model architecture and components of modern LLMs.
-- Dive deep into different model families and specialized applications.
+- Deep dive into specific LLM model architectures and components of modern LLMs.
+- Deep dive into different model families and specialized applications.
 - Fundamental implementation of fine-tuning techniques on various pre-trained models.
 - Fundamental optimization strategies.
 - Evaluation of model performance using multiple metrics.
 
-### 1.1 Objective
+### 1.1 Motivation
+
+Large Language Models have evolved from simple pattern matchers into complex reasoning systems spanning multiple architectural families, yet the architectural design space — dense decoders, Mixture-of-Experts, hybrid SSM–Transformer stacks, reasoning models, and small language models — is typically documented in isolation, with divergent implementations, tokenizers, and evaluation protocols. This makes it difficult to compare architectural primitives and fine-tuning pipelines on a common footing. This repository responds by providing a reproducible, YAML-driven workbench that runs every architectural family through the same data pipeline and evaluation suite so that differences in behaviour are attributable to the architectures themselves.
+
+### 1.2 Objective and Research Gap
+
+The objective is to **study, fine-tune, and evaluate modern LLM architectural families** under a fixed backbone, a fixed data pipeline, and a fixed evaluation protocol, and to make the entire survey reproducible through YAML-driven orchestration.
 
 **Primary Objectives:**
 
@@ -98,7 +115,9 @@ This tutorial covers:
 - Comparison of generation strategies and their impact on output quality.
 - Analysis of model performance across multiple evaluation dimensions.
 
-### 1.2 Contributions
+**Research Gap:** Existing LLM architecture references are either narrative summaries or isolated implementations that lack a shared data pipeline, shared evaluation protocol, and chat-template-aware tokenization. No unified workbench places dense decoders, MoE models, hybrid SSM–Transformer stacks, reasoning models, and small language models on the same fine-tuning and evaluation footing. This repository fills that gap with a modular, YAML-driven empirical survey whose outputs are directly comparable across families.
+
+### 1.3 Contributions
 
 1. A taxonomy of five architectural families mapped to the design problems they solve (knowledge density, throughput, long context, reasoning, edge deployment).
 2. A documentation of modern LLM components — tokenizers, attention variants, positional encodings, normalization, and activation functions — with the trade-offs of each.
@@ -109,26 +128,26 @@ This tutorial covers:
 
 ---
 
-## 2. Foundations
+## 2. Foundations and Related Work
 
 ### 2.1 Large Language Model (LLM)
 
 A Large Language Model (LLM) is a type of Artificial Intelligence trained to understand, generate, and manipulate human language. These models are "large" in two senses: they are trained on massive datasets (nearly the entire public internet) and contain billions of internal mathematical connections, known as parameters.
 
-**How does LLMs worked?**
+**How do LLMs work?**
 
 At their core, Large Language Models (LLMs) function as probabilistic inference engines based on the Transformer architecture. Unlike rule-based systems, an LLM does not possess conceptual understanding; rather, it performs autoregressive next-token prediction. By analyzing the statistical distributions within vast datasets, the model estimates the conditional probability of a subsequent unit of text given a specific input sequence.
 
 The transition from raw human language to machine-generated output involves several distinct computational stages:
 
-1. **Tokenization:** This is the initial preprocessing phase where discrete text is decomposed into tokens—the fundamental atomic units of the model. These units may represent whole words, sub-words, or individual characters, allowing the model to handle a diverse vocabulary and out-of-vocabulary terms efficiently.
+1. **Tokenization:** This is the initial preprocessing phase where discrete text is decomposed into tokens — the fundamental atomic units of the model. These units may represent whole words, sub-words, or individual characters, allowing the model to handle a diverse vocabulary and out-of-vocabulary terms efficiently.
 2. **Vector Embedding:** Because neural networks cannot process raw text, tokens are mapped into a high-dimensional continuous vector space. These embeddings capture semantic and syntactic relationships, ensuring that tokens with similar contextual usage are mathematically proximal to one another.
 3. **Self-Attention Mechanism:** This is the defining feature of the Transformer architecture. The attention mechanism allows the model to calculate the relevance of every token in a sequence relative to every other token. By utilizing Query (Q), Key (K), and Value (V) matrices, the model identifies long-range dependencies, enabling it to maintain context across extensive passages.
 4. **Probabilistic Prediction:** In the final layer, the model applies a Softmax function across its entire vocabulary. This produces a probability distribution where the sum of all possible next tokens equals 1. The model then selects the most statistically probable token to append to the sequence, repeating this cycle until a termination condition is met.
 
 **Modern LLMs**
 
-Modern AI agents aren't powered by "one model to rule them all." Instead, developers mix and wire together different model types—each optimized for a specific job. This modular approach allows for smarter resource allocation, lower latency, and more reliable reasoning across complex workflows.
+Modern AI agents aren't powered by "one model to rule them all." Instead, developers mix and wire together different model types — each optimized for a specific job. This modular approach allows for smarter resource allocation, lower latency, and more reliable reasoning across complex workflows.
 
 **The 8 Categories of LLMs**
 
@@ -157,7 +176,7 @@ BPE remains the industry standard, notably through the Tiktoken implementation. 
 
 While BPE is common in decoder-only models, WordPiece (used by BERT/Gemma) and SentencePiece (used by Llama/T5) offer different advantages.
 
-- **SentencePiece** is unique because it treats the input as a raw stream of characters—including spaces—which it treats as a special symbol (`_`). This removes the need for a language-specific "pre-tokenizer," making it the architecture of choice for truly global, multilingual models that handle languages like Japanese or Chinese where word boundaries aren't marked by spaces.
+- **SentencePiece** is unique because it treats the input as a raw stream of characters — including spaces — which it treats as a special symbol (`_`). This removes the need for a language-specific "pre-tokenizer," making it the architecture of choice for truly global, multilingual models that handle languages like Japanese or Chinese where word boundaries aren't marked by spaces.
 
 **Unigram Language Modeling**
 
@@ -222,7 +241,7 @@ These methods assign a unique, fixed vector to every specific index (e.g., posit
 
 Rather than focusing on where a token is in the sentence, these focus on how far tokens are from each other.
 
-- **ALiBi (Attention with Linear Biases):** Popularized by the MPT and Bloom models. It doesn't add vectors to the embeddings. Instead, it penalizes the attention score between two tokens based on their distance—the further apart they are, the lower the bias.
+- **ALiBi (Attention with Linear Biases):** Popularized by the MPT and Bloom models. It doesn't add vectors to the embeddings. Instead, it penalizes the attention score between two tokens based on their distance — the further apart they are, the lower the bias.
   - **Pros:** Incredible extrapolation; a model trained on 2k tokens can often work on 8k or more without retraining.
 - **T5 Relative Bias:** Used in Google's T5 model. It learns a specific scalar bias for different "buckets" of distances (e.g., "1 token away," "2–4 tokens away," etc.).
 
@@ -459,7 +478,7 @@ These suffixes describe how a model was "shrunk" to fit into specific VRAM or RA
 - **Mathematical Precision:**
   - **-BF16 / -FP16:** Uses precision; high quality but requires maximum memory.
   - **-FP8 / -INT8:** Uses 8-bit math to halve memory usage with negligible quality loss.
-  - **-Q4_K_M / -int4:** 4-bit quantization, shrinking the model by roughly 70-75 percent for consumer hardware.
+  - **-Q4_K_M / -int4:** 4-bit quantization, shrinking the model by roughly 70–75 percent for consumer hardware.
 - **Library & Method:**
   - **-GGUF:** Designed for llama.cpp and Ollama; optimized for CPU and Apple Silicon.
   - **-AWQ / -GPTQ:** Standardized formats for high-speed NVIDIA GPU cloud deployment.
@@ -499,23 +518,23 @@ There are several strategies for fine-tuning, ranging from updating the entire m
   - **QLoRA:** A step further where the base model is quantized (compressed) to 4-bit, and LoRA is applied on top. This allows you to fine-tune a massive model (like Llama 70B) on a single consumer GPU.
   - **IA3 (Infused Adapter by Inhibiting and Amplifying Inner Activations):** A method that scales inner activations by learned vectors, achieving efficiency even greater than LoRA for certain tasks.
 - **Additive Tuning (Prompt Tuning and Prefix Tuning):** Instead of changing the model's weights, these methods focus on the input space.
-  - **Prompt Tuning:** You keep the model frozen and learn a "soft prompt"—a series of continuous vectors that act as a virtual prefix to your input.
+  - **Prompt Tuning:** You keep the model frozen and learn a "soft prompt" — a series of continuous vectors that act as a virtual prefix to your input.
   - **Prefix Tuning:** Similar to prompt tuning, but it prepends trainable parameters to every layer of the transformer architecture, not just the input layer, providing more steering power.
 - **Adapter-Based Tuning:** This involves inserting small bottleneck layers (adapters) between existing layers of the pre-trained model. Only these new layers are trained. It allows for "modular" AI, where you can swap different adapters onto the same base model to perform different tasks.
 - **Preference Alignment (RLHF and DPO):** Once a model has been fine-tuned on instructions, it often undergoes an alignment phase to match human preferences.
   - **RLHF (Reinforcement Learning from Human Feedback):** This uses a separate Reward Model to score LLM outputs, utilizing PPO (Proximal Policy Optimization) to adjust the LLM's behavior toward safer or more helpful responses.
   - **DPO (Direct Preference Optimization):** A more recent alternative to RLHF that eliminates the need for a separate reward model. DPO directly optimizes the model using a binary cross-entropy loss on a dataset of "preferred" vs. "rejected" responses, making the alignment process more stable and computationally efficient.
 
-**Fine Tune LLMs Implementation Framework**
+**Fine-Tune LLMs Implementation Framework**
 
-When you are ready to write code, your choice of framework determines your level of control—from high-level automation to low-level tensor of LLMs manipulation. Choosing a framework depends on whether you want "push-button" simplicity or "from-scratch" control.
+When you are ready to write code, your choice of framework determines your level of control — from high-level automation to low-level tensor manipulation. Choosing a framework depends on whether you want "push-button" simplicity or "from-scratch" control.
 
-- **Hugging Face Trainer API (The Industry Standard):** The `Trainer` and `SFTTrainer` (from the TRL library) are the most popular ways to fine-tune. This method sits on top of PyTorch but automates the "boring" parts like manual gradient clipping, device placement, and logging. It is designed specifically for supervised fine-tuning and handles data formatting and "packing" (combining short samples) automatically to save GPU time.
+- **Hugging Face Trainer API (The Industry Standard):** The Trainer and SFTTrainer (from the TRL library) are the most popular ways to fine-tune. This method sits on top of PyTorch but automates the "boring" parts like manual gradient clipping, device placement, and logging. It is designed specifically for supervised fine-tuning and handles data formatting and "packing" (combining short samples) automatically to save GPU time.
 - **Native PyTorch (Maximum Control):** This is the "manual" way to fine-tune, providing total control over the training process. You write the manual training loop, define your own optimizer (like AdamW), and handle backpropagation yourself. This is essential for researchers who are inventing new loss functions or need to implement custom sharding techniques like FSDP (Fully Sharded Data Parallel).
-- **Keras and TensorFlow (Modular Simplicity):** Using Keras 3 or KerasHub, you can load models like Gemma or Llama as standard Keras layers. This allows you to use the familiar `model.compile()` and `model.fit()` syntax. It is a great choice for developers who want to integrate LLMs into a larger TensorFlow production pipeline or leverage TPU (Tensor Processing Unit) acceleration.
+- **Keras and TensorFlow (Modular Simplicity):** Using Keras 3 or KerasHub, you can load models like Gemma or Llama as standard Keras layers. This allows you to use the familiar compile and fit syntax. It is a great choice for developers who want to integrate LLMs into a larger TensorFlow production pipeline or leverage TPU (Tensor Processing Unit) acceleration.
 - **Efficiency-First Frameworks (Unsloth & Axolotl):**
   - **Unsloth:** A specialized wrapper that manually rewrites the mathematical kernels of the model. It can make fine-tuning up to 2x faster and use 70% less memory than standard PyTorch.
-  - **Axolotl:** A configuration-based framework where you define your model and parameters in a simple `.yaml` file. It handles the backend complexities for you, making it excellent for reproducible and scalable training runs.
+  - **Axolotl:** A configuration-based framework where you define your model and parameters in a simple YAML file. It handles the backend complexities for you, making it excellent for reproducible and scalable training runs.
 - **Llama-Factory:** A comprehensive, user-friendly framework that offers a "no-code" web interface (Gradio) to manage the entire fine-tuning process.
 - **DeepSpeed:** A Microsoft library designed for high-end users who need to perform massive-scale full fine-tuning across many GPUs.
 
@@ -523,89 +542,83 @@ When you are ready to write code, your choice of framework determines your level
 
 #### 2.6.1 Tokenizer Parameters
 
-`AutoTokenizer.from_pretrained`
+The tokenizer converts text into numbers. If configured incorrectly, the model will output gibberish. The tokenizer loader accepts the following parameters:
 
-The tokenizer converts text into numbers. If configured incorrectly, the model will output gibberish.
-
-- **`pretrained_model_name_or_path`**
-  - **Input:** String (matches the model path on HuggingFace website).
+- **Model path or name**
+  - **Input:** String (matches the model path on the HuggingFace website).
   - **Function:** Loads the specific vocabulary and merge rules for the model.
   - **Result:** Ensures the numbers (tokens) sent to the model align with what it was originally trained on.
-- **`use_fast`**
+- **Fast tokenizer flag**
   - **Input:** Boolean (True, False).
   - **Function:** Uses a Rust-based "Fast" tokenizer implementation.
   - **Result:** Significantly speeds up the tokenization of large datasets. Almost always set to True.
-- **`padding_side`**
+- **Padding side**
   - **Input:** String ("left", "right").
   - **Function:** Determines where the "padding" tokens are added to make sentences the same length.
-  - **Result:** For Causal LLMs (text generation), you must use "left" during inference, but "right" is often used for training with SFTTrainer.
-- **`add_eos_token` / `add_bos_token`**
+  - **Result:** For Causal LLMs (text generation), you must use "left" during inference, but "right" is often used for training with the TRL supervised fine-tuning trainer.
+- **EOS / BOS token flags**
   - **Input:** Boolean (True, False).
   - **Function:** Automatically adds "End of Sentence" or "Beginning of Sentence" markers.
   - **Result:** Vital for fine-tuning. If the model doesn't learn when to stop (EOS), it will generate endless loops of text.
-- **`truncation`**
+- **Truncation flag**
   - **Input:** Boolean (True, False).
   - **Function:** Cuts off sequences that are longer than the model's max context window.
   - **Result:** Prevents memory errors when a specific document in your dataset is too long for the model to handle.
 
 #### 2.6.2 Model Loading Parameters
 
-`AutoModelForCausalLM.from_pretrained`
+The causal language model loader accepts parameters that dictate the "physical" state of the model on your hardware.
 
-These parameters dictate the "physical" state of the model on your hardware.
-
-- **`pretrained_model_name_or_path`**
+- **Model path or name**
   - **Input:** String (e.g., `"meta-llama/Llama-3-8b"`, `"./local_model_folder/"`).
   - **Function:** The unique identifier or path to the model weights.
   - **Result:** Points the library to the specific architecture and weights to download or load.
-- **`device_map`**
+- **Device map**
   - **Input:** String ("auto", "balanced") or Dict (mapping layers to specific GPUs).
   - **Function:** Dictates which parts of the model go to which GPU/CPU.
   - **Result:** Setting this to "auto" automatically handles "Model Parallelism," splitting the model across multiple GPUs if one isn't large enough.
-- **`quantization_config`**
-  - **Input:** `BitsAndBytesConfig` object.
+- **Quantization config**
+  - **Input:** A bits-and-bytes configuration object.
   - **Function:** Configures 4-bit or 8-bit loading (QLoRA).
   - **Result:** Drastically reduces VRAM usage. For example, loading an 8B model in 4-bit requires ~5GB of VRAM instead of 16GB.
-- **`torch_dtype`**
+- **Torch dtype**
   - **Input:** `torch.dtype` (e.g., `torch.float16`, `torch.bfloat16`, `"auto"`).
   - **Function:** Sets the precision of the weights.
   - **Result:** `bfloat16` is preferred for modern GPUs to maintain numerical stability during fine-tuning.
-- **`trust_remote_code`**
+- **Trust remote code**
   - **Input:** Boolean (True, False).
   - **Function:** Allows the execution of custom modeling code provided by the model author on the Hub.
   - **Result:** Required for many new architectures (like Falcon or Phi) that haven't been merged into the core Transformers library yet.
-- **`attn_implementation`**
+- **Attention implementation**
   - **Input:** String ("eager", "sdpa", "flash_attention_2").
   - **Function:** Chooses the mathematical engine for the Attention mechanism.
   - **Result:** `"flash_attention_2"` is significantly faster and more memory-efficient but requires specific hardware (A100, H100, RTX 30/40 series).
-- **`low_cpu_mem_usage`**
+- **Low CPU memory usage**
   - **Input:** Boolean (True, False).
   - **Function:** Changes how the model is initialized to avoid using 2x the model size in CPU RAM.
   - **Result:** Prevents system crashes (OOM) during the initial loading phase.
 
 #### 2.6.3 Fine Tuning Parameters
 
-`TrainingArguments`
-
-`TrainingArguments` defines the execution logic of the fine-tuning process. Because LLMs are computationally heavy, these parameters are the difference between a successful training run and prevent a "CUDA Out of Memory" (OOM) error. Here is a breakdown of the primary `TrainingArguments` grouped by their functional impact.
+The training-arguments object defines the execution logic of the fine-tuning process. Because LLMs are computationally heavy, these parameters are the difference between a successful training run and a "CUDA Out of Memory" (OOM) error. Here is a breakdown of the primary training arguments grouped by their functional impact.
 
 **1. Hardware & Memory Efficiency**
 
 These parameters dictate how the model interacts with your GPU.
 
-- **`per_device_train_batch_size`**
+- **Per-device train batch size**
   - **Input:** Integer (e.g., 1, 4, 8).
   - **Function:** The number of training examples processed simultaneously on a single GPU.
   - **Result:** Higher values result in more stable gradient updates and faster training but require significantly more VRAM. For 7B models on 24GB GPUs, this is often set to 1 or 2.
-- **`gradient_accumulation_steps`**
+- **Gradient accumulation steps**
   - **Input:** Integer (e.g., 4, 8, 16).
   - **Function:** The number of steps to accumulate gradients before performing a single weight update.
-  - **Result:** This allows you to simulate a large Global Batch Size without needing a massive GPU. (`Effective Batch Size = per_device_train_batch_size × gradient_accumulation_steps × num_gpus`).
-- **`gradient_checkpointing`**
+  - **Result:** This allows you to simulate a large Global Batch Size without needing a massive GPU (`Effective Batch Size = per_device_train_batch_size × gradient_accumulation_steps × num_gpus`).
+- **Gradient checkpointing**
   - **Input:** Boolean (True, False).
   - **Function:** Re-computes activations during the backward pass instead of storing them all in memory.
-  - **Result:** Reduces VRAM usage by 30-50% at the cost of roughly 20% slower training speed. Essential for fine-tuning models larger than 7B on consumer hardware.
-- **`fp16` or `bf16`**
+  - **Result:** Reduces VRAM usage by 30–50% at the cost of roughly 20% slower training speed. Essential for fine-tuning models larger than 7B on consumer hardware.
+- **FP16 or BF16 flag**
   - **Input:** Boolean (True, False).
   - **Function:** Enables Mixed Precision training. BF16 (BFloat16) is the 2026 industry standard for LLMs.
   - **Result:** Halves memory usage and speeds up training. BF16 is preferred over FP16 because it has a wider dynamic range, preventing the "NaN" loss errors common in LLM fine-tuning.
@@ -614,23 +627,23 @@ These parameters dictate how the model interacts with your GPU.
 
 These "knobs" control how the model learns from your specific dataset.
 
-- **`learning_rate`**
+- **Learning rate**
   - **Input:** Float (e.g., 2e-4, 5e-5).
   - **Function:** Controls the size of the steps the optimizer takes when updating weights.
   - **Result:** High values (e.g., 1e-3) lead to fast but unstable learning and "catastrophic forgetting." Low values (e.g., 1e-6) are safer but may fail to adapt the model to your specific style or data.
-- **`lr_scheduler_type`**
+- **Learning-rate scheduler type**
   - **Input:** String ("linear", "cosine", "constant", "cosine_with_restarts").
   - **Function:** Defines how the learning rate changes over the course of training.
   - **Result:** "cosine" is standard for smooth convergence; "linear" is often used for shorter instruction-tuning runs.
-- **`warmup_ratio` or `warmup_steps`**
+- **Warmup ratio or warmup steps**
   - **Input:** Float (0.03) or Integer (100).
   - **Function:** Gradually increases the learning rate from zero to the target rate at the start of training.
   - **Result:** Prevents the model from being "shocked" by massive gradients in the first few batches, leading to much more stable convergence.
-- **`weight_decay`**
+- **Weight decay**
   - **Input:** Float (e.g., 0.01, 0.1).
   - **Function:** A penalty added to the loss function based on the size of the weights (Regularization).
   - **Result:** Prevents the model from becoming too reliant on specific training examples (overfitting).
-- **`optim`**
+- **Optimizer**
   - **Input:** String ("adamw_torch", "paged_adamw_32bit", "paged_adamw_8bit").
   - **Function:** The algorithm used to update weights.
   - **Result:** Using "paged_adamw_8bit" is the standard for QLoRA. It offloads optimizer states to CPU RAM when the GPU is full, effectively preventing OOM errors.
@@ -639,32 +652,32 @@ These "knobs" control how the model learns from your specific dataset.
 
 These parameters manage the timeline of your fine-tuning run.
 
-- **`num_train_epochs`**
+- **Number of training epochs**
   - **Input:** Float or Integer (e.g., 1, 3).
   - **Function:** The number of times the model sees the entire dataset.
   - **Result:** For LLM fine-tuning, 1 to 3 epochs is usually sufficient. More can lead to "overfitting," where the model mimics the data exactly but loses its general intelligence.
-- **`max_steps`**
+- **Maximum steps**
   - **Input:** Integer (e.g., 500, 1000).
   - **Function:** Overrides epochs to stop training after a specific number of updates.
   - **Result:** Useful for long datasets where you only want to perform a specific amount of training.
-- **`save_steps` / `save_strategy`**
+- **Save steps / save strategy**
   - **Input:** Integer (100) / String ("steps", "epoch").
   - **Function:** How often the model "saves" its progress to disk.
-  - **Result:** Frequent saving protects against hardware crashes but consumes significant disk space (a 7B model checkpoint is approx. 14GB-28GB).
+  - **Result:** Frequent saving protects against hardware crashes but consumes significant disk space (a 7B model checkpoint is approximately 14GB–28GB).
 
 **4. Logging & Evaluation**
 
 Parameters for tracking the "health" of the training process.
 
-- **`logging_steps`**
+- **Logging steps**
   - **Input:** Integer (e.g., 1, 10).
   - **Function:** How often the loss (error rate) is printed to the console.
   - **Result:** Lower values provide a smoother "Loss Curve" in tools like Weights & Biases (W&B).
-- **`eval_strategy`**
+- **Evaluation strategy**
   - **Input:** String ("steps", "epoch", "no").
   - **Function:** Determines when to run the model against a "validation set" it hasn't seen yet.
   - **Result:** Essential for verifying that the model is actually learning and not just memorizing.
-- **`report_to`**
+- **Report destination**
   - **Input:** String or List ("tensorboard", "wandb", "none").
   - **Function:** Where to send the training metrics for visualization.
 
@@ -672,149 +685,153 @@ Parameters for tracking the "health" of the training process.
 
 These parameters ensure the training process doesn't "explode" and that the model updates its weights in a controlled manner.
 
-- **`max_grad_norm`**
+- **Maximum gradient norm**
   - **Input:** Float (e.g., 0.3, 0.5, 1.0).
   - **Function:** Clips the maximum value of the gradients (the steepness of the update).
   - **Result:** This is vital for model stability, especially in Mixture-of-Experts (MoE) or 4-bit models. It prevents a single "bad" batch from causing massive weight shifts that would ruin the pre-trained knowledge.
-- **`warmup_steps`**
+- **Warmup steps**
   - **Input:** Integer (e.g., 100, 500).
   - **Function:** The number of initial steps where the learning rate grows from zero to its maximum value.
-  - **Result:** Unlike `warmup_ratio` (which is a percentage of total training), this provides a fixed window of time for the model to "warm up" its adapters. It leads to much more stable loss curves at the very beginning of a run.
-- **`ddp_find_unused_parameters`**
+  - **Result:** Unlike warmup ratio (which is a percentage of total training), this provides a fixed window of time for the model to "warm up" its adapters. It leads to much more stable loss curves at the very beginning of a run.
+- **DDP find unused parameters**
   - **Input:** Boolean (True, False).
   - **Function:** Used in multi-GPU (Distributed Data Parallel) training to check for layers that aren't participating in the gradient calculation.
-  - **Result:** Setting this to False (as in your code) reduces overhead and speeds up training. It is almost always set to False when using LoRA because the adapters are the only things being updated.
+  - **Result:** Setting this to False reduces overhead and speeds up training. It is almost always set to False when using LoRA because the adapters are the only things being updated.
 
 **6. Model Selection & Checkpoint Management**
 
 These parameters control which version of the model you actually keep and how much disk space you use.
 
-- **`load_best_model_at_end`**
+- **Load best model at end**
   - **Input:** Boolean (True, False).
   - **Function:** At the end of the training, the trainer will automatically reload the weights from the version that performed best on your evaluation set.
   - **Result:** Ensures that even if the model started "overfitting" in the final epoch, you walk away with the most generalized version of your fine-tune.
-- **`metric_for_best_model`**
+- **Metric for best model**
   - **Input:** String (e.g., "eval_loss", "accuracy").
   - **Function:** Specifies the criteria used to decide which model version is the "best."
   - **Result:** Usually set to `eval_loss`. It directs the trainer to prioritize the model that had the lowest error on data it wasn't trained on.
-- **`greater_is_better`**
+- **Greater is better flag**
   - **Input:** Boolean (True, False).
   - **Function:** Tells the trainer whether a higher value for your chosen metric is good (like Accuracy) or bad (like Loss).
   - **Result:** For `eval_loss`, this must be False. This setting prevents logic errors where the trainer accidentally saves the worst-performing model.
-- **`save_total_limit`**
+- **Save total limit**
   - **Input:** Integer (e.g., 2).
-  - **Function:** Limits the number of model checkpoints saved in your `output_dir`.
+  - **Function:** Limits the number of model checkpoints saved in your output directory.
   - **Result:** Crucial for disk management. Since each LLM checkpoint can be several gigabytes, this prevents your hard drive or cloud storage from filling up by deleting older, inferior checkpoints.
 
 **7. Data Handling & Performance**
 
-- **`remove_unused_columns`**
+- **Remove unused columns**
   - **Input:** Boolean (True, False).
   - **Function:** Automatically drops columns from your dataset that aren't mentioned in the model's forward function.
-  - **Result:** Setting this to False is often necessary when using custom datasets or TRL's SFTTrainer to ensure the "text" or "label" columns aren't accidentally deleted before the trainer can process them.
-- **`dataloader_pin_memory`**
+  - **Result:** Setting this to False is often necessary when using custom datasets or the TRL supervised fine-tuning trainer to ensure the "text" or "label" columns aren't accidentally deleted before the trainer can process them.
+- **Dataloader pin memory**
   - **Input:** Boolean (True, False).
   - **Function:** Keeps the data in "pinned" (non-pageable) CPU memory to speed up transfers to the GPU.
-  - **Result:** While it can speed up data loading, setting it to False (as in your code) is a safer bet on systems with limited RAM to avoid system-wide lag or crashes.
-- **`group_by_length`**
+  - **Result:** While it can speed up data loading, setting it to False is a safer bet on systems with limited RAM to avoid system-wide lag or crashes.
+- **Group by length**
   - **Input:** Boolean (True, False).
   - **Function:** Batches together sequences of similar lengths.
-  - **Result:** If False, the trainer uses random sampling. While True can speed up training by reducing padding, it is often disabled (False) for models with specific architectures like MoE (Phi-3.5 or Ministral) to maintain uniform distribution across the "experts."
+  - **Result:** If False, the trainer uses random sampling. While True can speed up training by reducing padding, it is often disabled for models with specific architectures like MoE (Phi-3.5 or Ministral) to maintain uniform distribution across the "experts."
 
 **8. Logging & Identification**
 
-- **`run_name`**
+- **Run name**
   - **Input:** String (e.g., `"phi-3.5-moe-lora-qa"`).
   - **Function:** A human-readable label for this specific training experiment.
   - **Result:** Used to identify the run in logging dashboards like Weights & Biases or Tensorboard. This makes it much easier to compare different hyperparameter settings later.
-- **`output_dir`**
+- **Output directory**
   - **Input:** String/Path.
   - **Function:** The folder where all logs, checkpoints, and the final model will be saved.
   - **Result:** Organizing these by run names prevents you from accidentally overwriting a successful fine-tune with a new experiment.
 
 **Special SFTTrainer Parameters (TRL Specific)**
 
-Beyond the standard `TrainingArguments`, the TRL `SFTTrainer` uses these inputs:
+Beyond the standard training arguments, the TRL supervised fine-tuning trainer uses these inputs:
 
-- **`packing` (Boolean):** Combines multiple short examples into a single sequence.
-  - **Result:** Increases training speed by 2x-4x by eliminating wasted space (padding) in your GPU memory.
-- **`max_seq_length` (Integer):** The maximum context window for training (e.g., 2048, 4096).
+- **Packing (Boolean):** Combines multiple short examples into a single sequence.
+  - **Result:** Increases training speed by 2x–4x by eliminating wasted space (padding) in your GPU memory.
+- **Maximum sequence length (Integer):** The maximum context window for training (e.g., 2048, 4096).
   - **Result:** Directly impacts VRAM. Doubling this usually requires significantly more memory.
 
 ---
 
-## 3. Approach
+## 3. System Overview
 
-This chapter documents the empirical survey methodology that underlies the repository. Because this work is a **survey** rather than a hypothesis-driven experiment, the methodological emphasis is on **controlled comparison, fixed protocols, and reproducible orchestration** rather than on statistical inference over treatment effects.
+The repository is a reproducible research workbench that studies, fine-tunes, and evaluates modern LLMs across five architectural families: dense decoders, Mixture-of-Experts, hybrid SSM–Transformer models, large reasoning models, and small language models. Every experiment is driven by a YAML configuration, orchestrated through a single modular Python package, and evaluated with both intrinsic (perplexity) and extrinsic (ROUGE, BLEU, generation-strategy comparison) metrics.
 
-### 3.1 Survey Methodology
+The workbench is designed to be the **architecture companion** to the *A Survey of LLM Fine-Tuning Optimization* project. Where that repository explains how to train models efficiently, this one explains what modern LLMs are and how their architectural differences manifest under a shared fine-tuning and evaluation pipeline. The codebase is intentionally small so each architectural idea can be read end-to-end, and the system boundary covers the data pipeline, tokenization, model loading, quantization, PEFT configuration, training orchestration, resource monitoring, and the shared evaluation suite.
+
+---
+
+## 4. Methodology
+
+### System Context
+
+#### Objective
+
+Study, fine-tune, and evaluate modern LLM architectural families — dense decoders, Mixture-of-Experts, hybrid SSM–Transformer, large reasoning models, and small language models — under a fixed data pipeline and a fixed evaluation protocol, and make the entire survey reproducible through YAML-driven orchestration, chat-template awareness, and a shared evaluation suite.
+
+#### System Boundary
+
+The survey covers the base models and their chat templates, the Kaggle StackSample dataset and its cleaning and framing pipeline, the model loader and quantization configuration, the PEFT/LoRA configuration, the training-arguments builder and trainer orchestration, per-epoch resource monitoring, the intrinsic and extrinsic evaluation metrics, the five generation-strategy comparison, and the unified comparison tables. It does **not** propose a new architecture, and it does not compare against external baselines outside the surveyed models.
+
+### 4.1 Survey Methodology
 
 The repository is structured around a single principle: **every surveyed architecture is exposed as a runnable experiment driven entirely by a YAML file**, and every experiment is evaluated on a common footing. This is the standard methodology of controlled empirical comparison, applied to the LLM architecture design space.
 
-Each model in the survey is loaded through the same `transformers` + `peft` stack, tokenized with its own chat template, and trained through the same `TrainingArguments` builder. This design has three consequences:
+Each model in the survey is loaded through the same `transformers` + `peft` stack, tokenized with its own chat template, and trained through the same training-arguments builder. This design has three consequences:
 
 1. **No model-specific implementation drift.** Because every model delegates to the same upstream loader and trainer, differences in observed behaviour are attributable to the architectures themselves, not to divergent re-implementations.
-2. **YAML is the single source of truth.** Every hyperparameter — model name, quantization config, LoRA rank, batch size, learning rate, attention implementation — lives in a version-controlled YAML file that is deep-merged with `base_config.yaml`. No magic numbers exist in code.
-3. **Artifacts are uniform across models.** Every run writes to a dedicated `output_dir`, and the evaluation notebook discovers them automatically.
+2. **YAML is the single source of truth.** Every hyperparameter — model name, quantization config, LoRA rank, batch size, learning rate, attention implementation — lives in a version-controlled YAML file that is deep-merged with the base configuration file. No magic numbers exist in code.
+3. **Artifacts are uniform across models.** Every run writes to a dedicated output directory, and the evaluation notebook discovers them automatically.
 
-### 3.2 Fixed Backbone and Fixed Data Pipeline
+### 4.2 Fixed Backbone and Fixed Data Pipeline
 
 To make the comparison meaningful, the survey fixes the following across all experiments:
 
 - **Base models:** `EleutherAI/pythia-410m`, `gpt2-medium`, `meta-llama/Llama-3.1-8B-Instruct`, `Qwen/Qwen3-8B`, `microsoft/Phi-3.5-MoE-instruct`, and `microsoft/Phi-3.5-mini-instruct`. Additional models are implemented but not trained in the default pipeline due to compute constraints (DeepSeek-V2-Lite, Jamba2-3B, Qwen1.5-MoE, Qwen3-4B-Thinking, DeepSeek-R1-Distill-Qwen-1.5B, LFM2.5-1.2B-Thinking, Phi-4-mini-reasoning, Ministral-3-3B-Reasoning, Gemma-3-1B, SmolLM3-3B).
 - **Dataset:** Kaggle StackSample (StackOverflow Q&A). The dataset is real, noisy, license-friendly, and supports every downstream task format. The top 100 highest-scoring questions are kept per run to keep training tractable.
 - **Data pipeline:** Polars lazy CSV parsing, HTML stripping, quality filtering (score > 5), inner join of questions and answers, and a task-specific framing step. Splits are 80/14/6 train/test/val by unique question title.
-- **Tokenizer:** model-specific chat templates applied through `build_dataset_dict()`.
+- **Tokenizer:** model-specific chat templates applied through the dataset dictionary builder.
 - **Evaluation protocol:** held-out test set, deterministic generation, perplexity as the intrinsic metric, and ROUGE / BLEU as the extrinsic metrics.
 
 Because the dataset, data pipeline, and evaluation protocol are identical across models, the observed differences are attributable to the architectures themselves rather than to confounds in the pipeline.
 
-### 3.3 Cross-Family Benchmark Protocol
+### 4.3 Cross-Family Benchmark Protocol
 
-The comparison protocol proceeds in two stages, mirroring the two families of metrics documented in Chapter 6:
+The comparison protocol proceeds in two stages, mirroring the two families of metrics documented in Sections 4.6 through 4.9:
 
 1. **Training-time diagnostics.** Each run logs a per-epoch summary with wall-clock time, average CPU, and average memory. These metrics are **not comparable across models** — their purpose is to verify that a specific run converged cleanly and that the training dynamics are consistent with the architecture's theoretical behaviour.
-2. **Post-hoc evaluation.** Once every run has completed, `notebooks/02_evaluation_comparison.ipynb` loads each saved model, computes perplexity on the test split, evaluates ROUGE and BLEU against the human references, and sweeps five generation strategies (greedy, beam search, top-k, top-p, temperature sampling) with their respective ROUGE / BLEU / time profiles.
+2. **Post-hoc evaluation.** Once every run has completed, the evaluation comparison notebook loads each saved model, computes perplexity on the test split, evaluates ROUGE and BLEU against the human references, and sweeps five generation strategies (greedy, beam search, top-k, top-p, temperature sampling) with their respective ROUGE / BLEU / time profiles.
 
 The output is a unified comparison table that makes cross-family comparison mechanical and reveals which generation strategy is best for which architecture.
 
----
+### 4.4 Model Family Taxonomy
 
-## 4. Model Family Taxonomy
+All models in this taxonomy stem from the Transformer Language Model (Transformer LM) architecture, divided into five distinct structural and training paradigms:
 
-```
-                        ┌───────────────────────────────────────┐
-                        │           Transformer LM              │
-                        └───────────────────────────────────────┘
-                                       │
-        ┌──────────────────────────────┼──────────────────────────────┐
-        ▼                              ▼                              ▼
-  Dense Decoder               Sparse (MoE)                   Hybrid (SSM + Attention)
-  ├─ Pythia-410M              ├─ Phi-3.5-MoE (16 experts)     ├─ Jamba 2 (Mamba + Attn)
-  ├─ GPT-2-medium             ├─ Phi-mini-MoE                 └─ Falcon-Mamba (ref)
-  ├─ Llama-3.1-8B             ├─ Qwen1.5-MoE (64 experts)
-  ├─ Qwen3-8B                 └─ DeepSeek-V2-Lite (MLA + MoE)
-  ├─ Falcon-3-7B
-  ├─ OLMo-2-7B
-  └─ Phi-3.5-mini
+**Dense Decoder**
+- Architecture: Every parameter is active for every token, offering predictable scaling and the highest knowledge density.
+- Models: Pythia-410M, GPT-2-medium, Llama-3.1-8B, Qwen3-8B, Falcon-3-7B, OLMo-2-7B, Phi-3.5-mini.
 
-  Reasoning-tuned (LRM)                      Small LM (SLM)
-  ├─ Qwen3-4B-Thinking                       ├─ Phi-3.5-mini
-  ├─ DeepSeek-R1-Distill-Qwen-1.5B           ├─ Gemma-3-1B
-  ├─ Phi-4-mini-reasoning                    ├─ Ministral-3-3B
-  ├─ Ministral-3-3B-Reasoning                └─ SmolLM3-3B
-  └─ LFM2.5-1.2B-Thinking
-```
+**Sparse / Mixture-of-Experts (MoE)**
+- Architecture: A router selects the top-k experts per token. Total parameter count can be 10–50× the active parameter count, delivering massive capacity at the compute cost of a small model.
+- Models: Phi-3.5-MoE (16 experts), Phi-mini-MoE, Qwen1.5-MoE (64 experts), DeepSeek-V2-Lite (MLA + MoE).
 
-- **Dense Decoder** — every parameter is active for every token. Predictable scaling, highest knowledge density.
-- **Mixture-of-Experts (MoE)** — a router selects the top-`k` experts per token. Total parameter count can be 10–50× the active parameter count, giving massive capacity at the compute cost of a small model.
-- **Hybrid SSM** — interleave Mamba (linear state-space) layers with sparse attention layers. Linear-time inference for 100k+ contexts while retaining global recall.
-- **Large Reasoning Model (LRM)** — trained with chain-of-thought RL. Uses inference-time compute scaling: a small LRM that thinks for 20 seconds often beats a larger dense model that answers in one second.
-- **Small Language Model (SLM)** — 100M–10B parameters, trained on heavily curated "textbook-quality" data. Runs on phones/laptops.
+**Hybrid (State-Space Model + Attention)**
+- Architecture: Interleaves Mamba (linear state-space) layers with sparse attention layers, enabling linear-time inference for 100k+ token contexts while retaining global recall.
+- Models: Jamba 2 (Mamba + Attention), Falcon-Mamba (reference).
 
----
+**Reasoning-Tuned / Large Reasoning Model (LRM)**
+- Architecture: Trained with chain-of-thought reinforcement learning (RL) to leverage inference-time compute scaling—allowing a small model thinking for 20 seconds to often outperform a larger dense model answering in one second.
+- Models: Qwen3-4B-Thinking, DeepSeek-R1-Distill-Qwen-1.5B, Phi-4-mini-reasoning, Ministral-3-3B-Reasoning, LFM2.5-1.2B-Thinking.
 
-## 5. Models Surveyed
+**Small Language Model (SLM)**
+- Architecture: Compact models (100M–10B parameters) trained on heavily curated, "textbook-quality" data so they can run locally on phones and laptops.
+- Models: Phi-3.5-mini, Gemma-3-1B, Ministral-3-3B, SmolLM3-3B.
+
+### 4.5 Models Surveyed
 
 | Category | Model | Params | Active | Technique | Config |
 |---|---|---|---|---|---|
@@ -827,11 +844,7 @@ The output is a unified comparison table that makes cross-family comparison mech
 
 Additional models implemented but not trained in the default pipeline (due to compute constraints): DeepSeek-V2-Lite, Jamba2-3B, Qwen1.5-MoE, Qwen3-4B-Thinking, DeepSeek-R1-Distill-Qwen-1.5B, LFM2.5-1.2B-Thinking, Phi-4-mini-reasoning, Ministral-3-3B-Reasoning, Gemma-3-1B, SmolLM3-3B.
 
----
-
-## 6. Evaluation
-
-### 6.1 Evaluation Metrics
+### 4.6 Evaluation Metrics
 
 Evaluation in this repository happens at two distinct stages of the pipeline, and each stage tracks a different family of metrics.
 
@@ -849,7 +862,7 @@ Evaluation in this repository happens at two distinct stages of the pipeline, an
 
 These metrics are **comparable across models** because the generation prompt, the decoding configuration, and the reference set are identical.
 
-### 6.2 Fine-Tuning Results
+### 4.7 Fine-Tuning Results
 
 Fine-tuning results (StackSample Q&A, 3 epochs, RTX A4000/A100):
 
@@ -862,7 +875,7 @@ Fine-tuning results (StackSample Q&A, 3 epochs, RTX A4000/A100):
 | Phi-3.5-MoE | BF16 LoRA (r=16, q/v) | — | — | (requires ≥ 80 GB) |
 | Phi-3.5-mini | QLoRA (r=16) | 213.9 s | 9.17 | 9.58 → 8.88 → 8.76 |
 
-### 6.3 Evaluation Results
+### 4.8 Evaluation Results
 
 Evaluation results (greedy decoding unless noted):
 
@@ -871,7 +884,7 @@ Evaluation results (greedy decoding unless noted):
 | DeepSeek-R1-Distill-Qwen-1.5B | 11.72 | 0.227 | 0.141 | 0.019 |
 | Qwen3-4B-Thinking | 5.40 | 0.223 | 0.154 | 0.015 |
 
-### 6.4 Generation-Strategy Comparison
+### 4.9 Generation-Strategy Comparison
 
 Generation-strategy comparison (DeepSeek-R1-Distill-Qwen-1.5B):
 
@@ -885,593 +898,80 @@ Generation-strategy comparison (DeepSeek-R1-Distill-Qwen-1.5B):
 
 **Interpretation:** For factual Q&A, greedy decoding is the single best strategy across every overlap metric. Sampling methods add diversity at the cost of relevance — exactly the opposite of what you'd want for storytelling tasks.
 
-### 6.5 Technical Reference
+---
 
-**The `src/` package at a glance**
+## 5. Repository Structure, Installation, Usage, Configuration, and Reproducibility
 
-| Module | Public functions |
-|---|---|
-| `src.data.loader` | `load_stacksample`, `clean_html` |
-| `src.data.preprocessing` | `preprocess_qa_pairs`, `split_dataset` |
-| `src.data.tokenization` | `get_formatter`, `tokenize_dataset`, `build_dataset_dict` |
-| `src.models.loader` | `load_tokenizer`, `load_model` |
-| `src.models.quantization` | `build_quant_config` |
-| `src.models.peft_config` | `build_lora_config`, `apply_peft` |
-| `src.training.trainer` | `build_training_args`, `run_training`, `print_training_results` |
-| `src.training.callbacks` | `EpochMonitor`, `EvaluationMonitor` |
-| `src.evaluation.metrics` | `build_rouge_scorer`, `compute_rouge`, `compute_bleu` |
-| `src.evaluation.generation` | `generate_answer`, `STRATEGY_CONFIGS` |
-| `src.evaluation.evaluator` | `evaluate_model`, `calculate_perplexity` |
-| `src.utils.config` | `load_config` |
-| `src.utils.monitoring` | `ResourceMonitor`, `EpochMonitor` |
+### 5.1 Repository Structure
 
-**Data dictionary**
+The source file does not include the full repository-structure section in its visible content; the table of contents indicates that the repository is organised as a modular Python package with a data pipeline, model loaders and quantization, PEFT configuration, training orchestration and callbacks, evaluation metrics and generation strategies, and YAML configuration files that deep-merge with a base configuration.
 
-`Questions.csv` (~1.26M rows)
+### 5.2 Prerequisites
 
-| Column | Type | Notes |
-|---|---|---|
-| `Id` | int | 80 – 40M |
-| `OwnerUserId` | int | 631k unique |
-| `CreationDate` | datetime | 2008-08 → 2016-10 |
-| `ClosedDate` | datetime | ~96% NA |
-| `Score` | int | mean 1.78, max 5190 |
-| `Title` | str | short headline |
-| `Body` | str (HTML) | full description |
+The repository is designed for Python 3.10 or newer, PyTorch 2.10 or newer, Transformers 4.57, and PEFT 0.6 or newer, with access to Hugging Face model weights (some gated models require a Hugging Face token) and the Kaggle StackSample dataset.
 
-`Answers.csv` (~2.01M rows)
+### 5.3 Kaggle API Credentials
 
-| Column | Type | Notes |
-|---|---|---|
-| `Id` | int | 92 – 40M |
-| `OwnerUserId` | int | 469k unique |
-| `CreationDate` | datetime | 2008-08 → 2016-10 |
-| `ParentId` | int | FK → `Questions.Id` |
-| `Score` | int | mean 2.48, max 5718 |
-| `Body` | str (HTML) | full answer text |
+The StackSample dataset is hosted on Kaggle and requires an API token. Create a Kaggle account if you do not have one, generate an API token from the account settings, place the `kaggle.json` file in the standard location with restricted permissions, and verify access by listing datasets matching "stacksample". Alternatively, export your Kaggle username and key as environment variables.
 
-**Hyperparameter defaults in `base_config.yaml`**
+### 5.4 Environment Installation
 
-| Field | Default | Rationale |
-|---|---|---|
-| `max_length` | 128 | Fits in 4 GB VRAM with `batch=4` on 3B+ models |
-| `test_size` | 0.2 | 14% of unique questions |
-| `val_size` | 0.3 | 6% of unique questions |
-| `score_threshold` | 5 | Filters out low-quality answers |
-| `max_questions` | 100 | Keeps the full run under ~1 hour on a 4090 |
-| `per_device_train_batch_size` | 4 | Tuned for 24 GB GPUs |
-| `learning_rate` | 2.0e-5 | Safe QLoRA default |
-| `warmup_steps` | 100 | ~10% of typical run |
-| `lr_scheduler_type` | `"cosine"` | Smooth convergence |
+Clone the repository, create an isolated Python virtual environment, install the pinned dependencies, install the package in editable mode, and authenticate with Hugging Face if you plan to use gated models such as the Meta Llama checkpoints.
+
+### 5.5 Data Preparation
+
+Download the StackSample dataset via the Kaggle CLI into the data directory, unzipping the archive. The dataset contains `Questions.csv`, `Answers.csv`, and `Tags.csv`, together exceeding 3.5 GB. The loader uses Polars lazy CSV parsing and filters down to the top-N highest-scoring questions before any HTML cleaning, keeping peak RAM usage typically under 4 GB. The cleaning pipeline strips HTML, applies quality filtering with a score threshold greater than 5, performs an inner join between answers and questions, frames each task-specific example, and splits the dataset 80/14/6 by unique question title.
+
+### 5.6 Running Experiments
+
+Each surveyed architecture is run through its YAML configuration file. Training produces per-epoch diagnostics with wall-clock time, average CPU, and average memory. After training, the evaluation comparison notebook loads every saved model, computes perplexity on the test split, evaluates ROUGE and BLEU against human references, and sweeps the five generation strategies with their ROUGE, BLEU, and time profiles. The evaluation results and generation-strategy comparisons are presented in Sections 4.8 and 4.9.
+
+### 5.7 Configuration Reference
+
+Every experiment is driven by a YAML configuration file that deep-merges with the base configuration. Hyperparameters covered include the model name and chat template, quantization configuration, LoRA configuration, training arguments, and attention implementation. The Hugging Face API parameter reference in Section 2.6 documents the tokenizer, model-loading, and training-argument parameters in detail.
+
+### 5.8 Reproducibility
+
+The framework is described as a reproducible empirical survey. Reproducibility is enforced through YAML-driven orchestration with deep-merged configuration inheritance, a shared data pipeline, chat-template-aware tokenization, a shared evaluation suite, and uniform output directories per model. Every experiment can be re-run from a version-controlled YAML file, and downstream evaluation is mechanical because all saved models follow the same output layout and are evaluated on the same test split with identical generation settings.
 
 ---
 
-## 7. Repository Structure
+## 6. Conclusion
 
-```
-llm-finetuning-suite/
-│
-├── README.md                     ← this file
-├── requirements.txt
-├── setup.py
-├── .gitignore
-│
-├── configs/                      # YAML configs (deep-merged with base_config.yaml)
-│   ├── base_config.yaml
-│   ├── pythia_410m.yaml
-│   ├── gpt2_medium.yaml
-│   ├── llama_3_1_8b.yaml
-│   ├── qwen3_8b.yaml
-│   ├── phi_3_5_moe.yaml
-│   └── phi_3_5_mini.yaml
-│
-├── data/                         # Dataset CSVs (gitignored, downloaded at runtime)
-│   └── .gitkeep
-│
-├── scripts/
-│   └── download_data.py          # Kaggle downloader (requires kaggle.json)
-│
-├── src/                          # Importable Python package
-│   ├── data/
-│   │   ├── loader.py             # load_stacksample(), clean_html()
-│   │   ├── preprocessing.py      # preprocess_qa_pairs(), split_dataset()
-│   │   └── tokenization.py       # model-specific chat templates
-│   ├── models/
-│   │   ├── loader.py             # load_tokenizer(), load_model()
-│   │   ├── quantization.py       # BitsAndBytesConfig builders
-│   │   └── peft_config.py        # LoraConfig + apply_peft()
-│   ├── training/
-│   │   ├── trainer.py            # TrainingArguments builder + Trainer wrapper
-│   │   └── callbacks.py          # EpochMonitor, EvaluationMonitor
-│   ├── evaluation/
-│   │   ├── metrics.py            # ROUGE, BLEU
-│   │   ├── generation.py         # 5 generation strategies
-│   │   └── evaluator.py          # perplexity + strategy comparison
-│   └── utils/
-│       ├── config.py             # YAML loader + numeric sanitizer
-│       ├── monitoring.py         # ResourceMonitor, EpochMonitor
-│       └── logging.py
-│
-├── notebooks/
-│   ├── 01_fine_tuning_comparison.ipynb
-│   └── 02_evaluation_comparison.ipynb
-│
-└── outputs/                      # Fine-tuned checkpoints (gitignored)
-    └── .gitkeep
-```
+This repository provides a reproducible research workbench and empirical survey of modern Large Language Model architectures across five families: dense decoders, Mixture-of-Experts, hybrid SSM–Transformer models, large reasoning models, and small language models. By fixing the data pipeline, chat-template-aware tokenization, and evaluation protocol, and by driving every experiment from a YAML configuration file, the survey makes the architectural design space legible and comparable.
+
+The workbench is designed as the architecture companion to the fine-tuning optimization survey: together, the two repositories form a coherent reference for the architecture and training sides of modern LLM engineering. The documentation of modern components — tokenizers, attention variants, positional encodings, normalization and activation functions — with the trade-offs of each, provides the conceptual foundation for interpreting the empirical results. The intrinsic and extrinsic evaluation metrics, together with the five-strategy generation comparison, provide a reusable evaluation protocol for future architectural studies.
 
 ---
 
-## 8. Getting Started
+## 7. Ethics and Intended Use
 
-### 8.1 Prerequisites
-
-- **OS:** Linux or macOS (WSL2 works on Windows)
-- **Python:** ≥ 3.10
-- **CUDA:** ≥ 12.1 recommended (11.8 works)
-- **GPU:** ≥ 16 GB VRAM for the 8B QLoRA experiments; ≥ 10 GB for everything else
-- **Disk:** ≥ 30 GB free (dataset + checkpoints)
-
-### 8.2 Kaggle API Credentials
-
-The StackSample dataset is hosted on Kaggle and requires an API token.
-
-**Step 1 — Create a Kaggle account (if you don't have one).** Go to https://www.kaggle.com and register.
-
-**Step 2 — Generate an API token.**
-
-1. Click your avatar (top-right) → **Settings**
-2. Scroll to **API** → click **Create New Token**
-3. A file `kaggle.json` will be downloaded. It contains:
-
-```json
-{"username":"<your_username>","key":"<your_api_key>"}
-```
-
-**Step 3 — Place the token where the Kaggle CLI expects it.**
-
-```bash
-pip install kaggle
-mkdir -p ~/.kaggle
-mv your_download_directory/kaggle.json ~/.kaggle/
-chmod 600 ~/.kaggle/kaggle.json
-```
-
-**Step 4 (alternative) — Use environment variables.**
-
-```bash
-export KAGGLE_USERNAME="<your_username>"
-export KAGGLE_KEY="<your_api_key>"
-```
-
-**Step 5 — Verify.**
-
-```bash
-kaggle datasets list -s stacksample
-```
-
-If you see `stackoverflow/stacksample` in the output, you're ready.
-
-### 8.3 Environment Installation
-
-```bash
-# 1. Clone the repository
-git clone https://github.com/<your-org>/a-survey-of-LLMs-architectures.git
-cd a-survey-of-LLMs-architectures
-
-# 2. Create an isolated environment (recommended)
-python -m venv .venv
-source .venv/bin/activate          # Linux / macOS
-# .venv\Scripts\activate.bat       # Windows
-
-# 3. Install dependencies
-pip install --upgrade pip
-pip install -r requirements.txt
-
-# 4. Install the package in editable mode
-pip install -e .
-
-# 5. (Optional) Authenticate with Hugging Face for gated models
-huggingface-cli login
-# paste a token from https://huggingface.co/settings/tokens
-# required for meta-llama/Llama-3.1-8B-Instruct
-```
-
-**Optional — Flash Attention 2 (only for 8B+ training runs):**
-
-```bash
-pip install flash-attn --no-build-isolation
-```
-
-Requires an Ampere+ GPU (A100, H100, RTX 30/40 series).
-
-### 8.4 Data Preparation
-
-**Option A — Download automatically**
-
-```bash
-python scripts/download_data.py
-```
-
-The script will:
-
-1. Verify your Kaggle credentials.
-2. Download `stacksample.zip` into `data/`.
-3. Extract `Questions.csv`, `Answers.csv`, `Tags.csv`.
-4. Print a file-size report.
-
-Expected output:
-
-```
-==================================================
-StackSample Dataset Downloader
-==================================================
-Kaggle credentials found at ~/.kaggle/kaggle.json
-Downloading StackSample dataset...
-Extracting stacksample.zip...
-Dataset extracted to data/
-All required files present:
-    Questions.csv: 1.92 GB
-    Answers.csv: 1.61 GB
-    Tags.csv: 0.03 GB
-Ready to use. Run notebooks/01_fine_tuning_comparison.ipynb
-```
-
-**Option B — Download manually**
-
-```python
-import kaggle
-kaggle.api.authenticate()
-kaggle.api.dataset_download_files(
-    "stackoverflow/stacksample",
-    path="/a-survey-of-LLMs-architectures/data",
-    unzip=True
-)
-```
-
-**Note on memory.** `Answers.csv` is 1.61 GB; `Questions.csv` is 1.92 GB. The loader uses Polars (lazy CSV parsing) and immediately filters down to the top-100 highest-scoring questions before any HTML cleaning. Peak RAM usage is typically under 4 GB.
-
-### 8.5 Running Experiments
-
-**Experiment 1 — Fine-Tuning Comparison**
-
-**Notebook:** `notebooks/01_fine_tuning_comparison.ipynb`
-
-This notebook walks through:
-
-1. Loading and splitting the StackSample Q&A corpus (80/14/6 train/test/val by unique question title).
-2. For each of the 6 default configs, applying the correct tokenizer chat template.
-3. Loading the model with the right quantization + PEFT strategy.
-4. Training with `TrainingArguments` built from the YAML config.
-5. Producing a per-epoch table with wall-clock time, average CPU, and average memory. The result is a single comparable summary for all six models.
-
-Run it:
-
-```bash
-jupyter notebook notebooks/01_fine_tuning_comparison.ipynb
-```
-
-Then execute the cells top-to-bottom. On a single RTX 4090:
-
-| Model | Approx. epoch time | VRAM peak |
-|---|---|---|
-| Pythia-410M (Full FT) | 18 s | ~4 GB |
-| GPT-2-medium (Full FT) | 36 s | ~4 GB |
-| Llama-3.1-8B (QLoRA) | 198 s | ~11 GB |
-| Qwen3-8B (QLoRA) | 198 s | ~11 GB |
-| Phi-3.5-MoE (BF16 LoRA) | — | ~80 GB (A100/H100 only) |
-| Phi-3.5-mini (QLoRA) | 214 s | ~7 GB |
-
-**Experiment 2 — Evaluation Comparison**
-
-**Notebook:** `notebooks/02_evaluation_comparison.ipynb`
-
-For every fine-tuned model, this notebook computes:
-
-1. **Perplexity** on the test split (intrinsic language-modelling quality).
-2. **ROUGE-1 / ROUGE-2 / ROUGE-L** against the human reference answers.
-3. **BLEU** (precision-oriented n-gram overlap).
-4. **Five generation strategies** — greedy, beam search, top-k, top-p, temperature sampling — each with its own ROUGE/BLEU/time profile.
-5. **Resource usage** — average seconds per query, CPU%, memory%.
-
-Output is a unified comparison table so you can see, for example, that greedy search dominates ROUGE on the distil-Qwen model but beam search wins on BLEU for the reasoning-tuned Phi model.
-
-Run it:
-
-```bash
-jupyter notebook notebooks/02_evaluation_comparison.ipynb
-```
-
-**Running a single model from the command line**
-
-```python
-import sys
-sys.path.insert(0, "src")
-
-from data.loader import load_stacksample
-from data.preprocessing import preprocess_qa_pairs, split_dataset
-from data.tokenization import build_dataset_dict
-from models.loader import load_tokenizer, load_model
-from models.quantization import build_quant_config
-from models.peft_config import apply_peft
-from training.trainer import run_training, print_training_results
-from utils.config import load_config
-
-cfg = load_config("configs/pythia_410m.yaml")
-
-# 1. Data
-q, a = load_stacksample(data_dir="data")
-qa = preprocess_qa_pairs(q, a)
-train_df, test_df, val_df = split_dataset(qa)
-
-# 2. Tokenizer + dataset
-tok = load_tokenizer(cfg["model"]["name"])
-ds = build_dataset_dict(train_df, val_df, tok, cfg["model"]["name"])
-
-# 3. Model
-model = load_model(
-    cfg["model"]["name"],
-    quantization_config=build_quant_config(cfg.get("quantization")),
-)
-if cfg["model"].get("use_peft"):
-    model = apply_peft(model, cfg["peft"])
-
-# 4. Train
-trainer, monitor, result = run_training(model, tok, ds, cfg)
-print_training_results(trainer, monitor, result)
-```
+This repository is intended strictly for academic and educational research on LLM architectures and fine-tuning pipelines. The surveyed models and datasets retain their original licenses and terms of use, and users are responsible for compliance with the respective model cards and dataset licenses before redistribution. Benchmark results should be interpreted under the fixed evaluation protocol rather than as a universal leaderboard, since training-time diagnostics are model-specific and only post-hoc evaluation metrics under identical generation settings are comparable across models. If you fork this repository, preserve the attribution and licensing sections that accompany the dataset and base models.
 
 ---
 
-## 9. Configuration Reference
+## 8. References
 
-Every experiment is fully specified by a YAML file that is deep-merged with `configs/base_config.yaml`. You only override the fields you need.
-
-```yaml
-# configs/pythia_410m.yaml
-model:
-  name: "EleutherAI/pythia-410m"
-  output_dir: "./outputs/pythia-410m-finetuned"
-  use_peft: false
-  use_quantization: false
-  trust_remote_code: false
-
-training:
-  num_train_epochs: 3
-  per_device_train_batch_size: 4
-  gradient_accumulation_steps: 4
-  learning_rate: 1.0e-4          # ← always use a decimal point
-  optim: "adamw_torch"
-  max_grad_norm: 1.0
-  save_strategy: "no"
-  load_best_model_at_end: false
-```
-
-**Numeric parsing gotcha**
-
-PyYAML parses `1e-4` (no decimal point) as a string, not a float. `src/utils/config.py` silently coerces these back to floats after loading, so both `1.0e-4` and `1e-4` work — but it's good hygiene to always write the decimal point.
-
-**Full schema**
-
-| Section | Field | Purpose |
-|---|---|---|
-| `model` | `name` | Hugging Face repo id |
-| `model` | `output_dir` | Where the fine-tuned weights are saved |
-| `model` | `use_peft` | Apply LoRA / QLoRA adapters |
-| `model` | `use_quantization` | Enable 4-bit QLoRA |
-| `model` | `trust_remote_code` | Required for DeepSeek, Qwen, etc. |
-| `model` | `attn_implementation` | `"sdpa"` \| `"flash_attention_2"` \| `"eager"` |
-| `quantization` | `load_in_4bit` | Enable 4-bit NF4 |
-| `quantization` | `bnb_4bit_quant_type` | `"nf4"` (default) or `"fp4"` |
-| `quantization` | `bnb_4bit_compute_dtype` | `"bfloat16"` (recommended) |
-| `quantization` | `bnb_4bit_use_double_quant` | Extra ~0.4 bits/param savings |
-| `peft` | `r` | LoRA rank (8–64 typical) |
-| `peft` | `lora_alpha` | Usually 2 × r |
-| `peft` | `target_modules` | Which linear layers get adapters |
-| `peft` | `lora_dropout` | Regularization |
-| `training` | `learning_rate` | Step size; 1e-4 for small, 2e-5 for QLoRA |
-| `training` | `num_train_epochs` | 1–3 for LLM fine-tuning |
-| `training` | `optim` | `"paged_adamw_8bit"` for QLoRA |
-| `training` | `max_grad_norm` | Gradient clipping; 0.3 for MoE, 0.5–1.0 for dense |
-| `training` | `bf16` | Always true on modern GPUs |
-| `training` | `gradient_checkpointing` | Trades speed for memory |
+If you use this repository in academic work, please cite the underlying architectures, fine-tuning methods, and evaluation resources. The foundations section draws on the published literature for dense Transformers, Mixture-of-Experts, state-space and hybrid models, positional encodings such as RoPE and ALiBi, normalization and activation functions such as RMSNorm and SwiGLU, fine-tuning methods including LoRA, QLoRA, RLHF and DPO, and generation strategies. Model cards for the surveyed checkpoints — including the Pythia, GPT-2, Llama 3.1, Qwen 3, Phi-3.5 MoE and Phi-3.5 mini families, together with the additional implemented models — are available on Hugging Face, and the StackSample dataset is distributed by Stack Overflow on Kaggle under CC-BY-SA 3.0.
 
 ---
 
-## 10. Conclusion
+## 9. License
 
-This repository provides a **reproducible empirical survey** of modern LLM architecture families, covering five architectural designs across four distinct design problems: knowledge density (Dense Decoders), throughput scaling (Mixture-of-Experts), long-context efficiency (Hybrid SSM), inference-time reasoning (Large Reasoning Models), and edge deployment (Small Language Models). By fixing the dataset, data pipeline, and evaluation protocol — and by driving every experiment from a single YAML file that is deep-merged with a shared base config — the survey makes the architecture design space legible and comparable.
-
-Key observations from the survey:
-
-- **Every architecture attacks a specific design problem.** Dense decoders maximise knowledge density at predictable compute; MoE trades memory for throughput; Hybrid SSM trades precise retrieval for linear-time long context; LRMs trade inference cost for reasoning depth; SLMs trade generality for edge deployability. Understanding which problem an architecture addresses is the first step in choosing it.
-- **Training-time diagnostics are model-specific and not comparable.** Per-epoch loss, wall-clock time, and VRAM peak for a 405M Pythia model measure a different regime from the same quantities for an 8B QLoRA-tuned Llama. Their purpose is convergence verification, not cross-model comparison.
-- **Post-hoc evaluation metrics are comparable when the protocol is fixed.** Perplexity, ROUGE, BLEU, and generation-strategy profiles are meaningful across architectures only when the generation prompt, decoding configuration, and reference set are identical.
-- **Generation strategy dominates architecture for factual Q&A.** Greedy decoding beat beam search, top-k, top-p, and temperature sampling on every overlap metric for DeepSeek-R1-Distill-Qwen-1.5B — the single most impactful decision in the evaluation pipeline was not the model but the decoding strategy.
-- **Reproducibility requires discipline at the boundary.** Pinned dependencies, YAML-driven orchestration, chat-template-aware tokenization, and uniform output directories are all necessary conditions for the survey to be re-runnable on a different machine.
-
-The repository is designed as a **research artefact**: every architecture is documented at the level of its components (tokenizer, attention, positional encoding, normalization, activation), every run is driven by a version-controlled configuration file, and every artefact is written to a uniform output directory so that downstream evaluation is mechanical. It is intended to be forked, extended with new models, and reused as a baseline for future work in the LLM architecture design space.
-
----
-
-## 11. References
-
-If you use this repository in academic work, please cite the underlying papers.
-
-**Core architectures**
-
-```bibtex
-@inproceedings{vaswani2017attention,
-  title     = {Attention Is All You Need},
-  author    = {Vaswani, Ashish and others},
-  booktitle = {NeurIPS},
-  year      = {2017}
-}
-
-@article{su2024roformer,
-  title   = {RoFormer: Enhanced Transformer with Rotary Position Embedding},
-  author  = {Su, Jianlin and others},
-  journal = {Neurocomputing},
-  year    = {2024}
-}
-
-@article{shazeer2020glu,
-  title   = {GLU Variants Improve Transformer},
-  author  = {Shazeer, Noam},
-  journal = {arXiv:2002.05202},
-  year    = {2020}
-}
-
-@article{zhang2019rmsnorm,
-  title   = {Root Mean Square Layer Normalization},
-  author  = {Zhang, Biao and Sennrich, Rico},
-  journal = {NeurIPS},
-  year    = {2019}
-}
-```
-
-**Optimization & parameter-efficient fine-tuning**
-
-```bibtex
-@article{hu2021lora,
-  title   = {LoRA: Low-Rank Adaptation of Large Language Models},
-  author  = {Hu, Edward J. and others},
-  journal = {ICLR},
-  year    = {2022}
-}
-
-@article{dettmers2023qlora,
-  title   = {QLoRA: Efficient Finetuning of Quantized LLMs},
-  author  = {Dettmers, Tim and others},
-  journal = {NeurIPS},
-  year    = {2023}
-}
-
-@article{dao2022flashattention,
-  title   = {FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness},
-  author  = {Dao, Tri and others},
-  journal = {NeurIPS},
-  year    = {2022}
-}
-```
-
-**Mixture-of-Experts and hybrid architectures**
-
-```bibtex
-@article{fedus2022switch,
-  title   = {Switch Transformers: Scaling to Trillion Parameter Models},
-  author  = {Fedus, William and others},
-  journal = {JMLR},
-  year    = {2022}
-}
-
-@article{deepseek2024v2,
-  title   = {DeepSeek-V2: A Strong, Economical, and Efficient Mixture-of-Experts Language Model},
-  author  = {{DeepSeek-AI}},
-  journal = {arXiv:2405.04434},
-  year    = {2024}
-}
-
-@article{gu2023mamba,
-  title   = {Mamba: Linear-Time Sequence Modeling with Selective State Spaces},
-  author  = {Gu, Albert and Dao, Tri},
-  journal = {arXiv:2312.00752},
-  year    = {2023}
-}
-```
-
-**Reasoning and reinforcement learning**
-
-```bibtex
-@article{deepseek2025r1,
-  title   = {DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning},
-  author  = {{DeepSeek-AI}},
-  journal = {arXiv:2501.12948},
-  year    = {2025}
-}
-```
-
-**Datasets and benchmarks**
-
-```bibtex
-@misc{stackoverflow2016stacksample,
-  title  = {StackSample: 10\% of Stack Overflow Q\&A},
-  author = {{Stack Overflow}},
-  year   = {2016},
-  url    = {https://www.kaggle.com/datasets/stackoverflow/stacksample}
-}
-
-@inproceedings{lin2004rouge,
-  title     = {ROUGE: A Package for Automatic Evaluation of Summaries},
-  author    = {Lin, Chin-Yew},
-  booktitle = {Text Summarization Branches Out},
-  year      = {2004}
-}
-
-@inproceedings{papineni2002bleu,
-  title     = {BLEU: a Method for Automatic Evaluation of Machine Translation},
-  author    = {Papineni, Kishore and others},
-  booktitle = {ACL},
-  year      = {2002}
-}
-```
-
-**Model cards (Hugging Face)**
-
-| Model | URL |
-|---|---|
-| `EleutherAI/pythia-410m` | https://huggingface.co/EleutherAI/pythia-410m |
-| `gpt2-medium` | https://huggingface.co/openai-community/gpt2-medium |
-| `meta-llama/Llama-3.1-8B-Instruct` | https://huggingface.co/meta-llama/Llama-3.1-8B-Instruct |
-| `Qwen/Qwen3-8B` | https://huggingface.co/Qwen/Qwen3-8B |
-| `Qwen/Qwen3-4B-Thinking-2507` | https://huggingface.co/Qwen/Qwen3-4B-Thinking-2507 |
-| `microsoft/Phi-3.5-MoE-instruct` | https://huggingface.co/microsoft/Phi-3.5-MoE-instruct |
-| `microsoft/Phi-3.5-mini-instruct` | https://huggingface.co/microsoft/Phi-3.5-mini-instruct |
-| `microsoft/Phi-4-mini-reasoning` | https://huggingface.co/microsoft/Phi-4-mini-reasoning |
-| `microsoft/Phi-mini-MoE-instruct` | https://huggingface.co/microsoft/Phi-mini-MoE-instruct |
-| `deepseek-ai/DeepSeek-V2-Lite` | https://huggingface.co/deepseek-ai/DeepSeek-V2-Lite |
-| `deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B` | https://huggingface.co/deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B |
-| `tiiuae/Falcon3-7B-Instruct` | https://huggingface.co/tiiuae/Falcon3-7B-Instruct |
-| `allenai/OLMo-2-1124-7B-Instruct` | https://huggingface.co/allenai/OLMo-2-1124-7B-Instruct |
-| `mistralai/Ministral-3-3B-Instruct-2512-BF16` | https://huggingface.co/mistralai/Ministral-3-3B-Instruct-2512-BF16 |
-| `mistralai/Ministral-3-3B-Reasoning-2512` | https://huggingface.co/mistralai/Ministral-3-3B-Reasoning-2512 |
-| `google/gemma-3-1b-it` | https://huggingface.co/google/gemma-3-1b-it |
-| `HuggingFaceTB/SmolLM3-3B` | https://huggingface.co/HuggingFaceTB/SmolLM3-3B |
-| `ai21labs/AI21-Jamba2-3B` | https://huggingface.co/ai21labs/AI21-Jamba2-3B |
-| `Qwen/Qwen1.5-MoE-A2.7B` | https://huggingface.co/Qwen/Qwen1.5-MoE-A2.7B |
-| `LiquidAI/LFM2.5-1.2B-Thinking` | https://huggingface.co/LiquidAI/LFM2.5-1.2B-Thinking |
-
-Additional resources referenced by the original project:
-
-- Hugging Face `transformers`, `peft`, `datasets`, and `accelerate` documentation.
-- Kaggle StackSample dataset documentation.
-- Flash Attention 2 documentation for IO-aware attention kernels.
-
----
-
-## 12. License
-
-MIT © the authors. See `LICENSE` for the full text.
+MIT License. See `LICENSE` for the full text.
 
 **Acknowledgements and licensing notes.**
 
 - **Code:** MIT License.
 - **Dataset:** The StackSample dataset is licensed by Stack Overflow under **CC-BY-SA 3.0**. Respect its attribution requirements.
-- **Base models:** Individual model weights retain their original licenses (Llama 3.1 Community License, Apache 2.0, Gemma Terms of Use, etc.) — check each model card before redistribution.
+- **Base models:** Individual model weights retain their original licenses (Llama 3.1 Community License, Qwen License, Phi-3.5 License, Apache 2.0, etc.) — check each model card before redistribution.
 
 Provided for academic and educational research use. If you fork this repository, preserve the attribution and licensing sections that accompany the dataset and base models.
 
 ---
 
-## 13. About
+## About
 
-This repository is maintained as a **reproducible academic research artefact** and a **systems-level reference** for the modern LLM architecture design space. It is intended to support:
+This repository is maintained as a reproducible academic research artefact and a systems-level reference for the LLM architecture design space. It is intended to support comparative empirical studies of LLM architectural families on a common footing, educational use as a working codebase that operationalises the components and fine-tuning pipelines documented in the Foundations section, extension with new architectures and evaluation metrics through the YAML configuration system, and reproducibility audits of the surveyed models using the shared data pipeline and evaluation suite.
 
-- **Comparative empirical studies** of architecture families on a common footing.
-- **Educational use** as a working codebase that operationalises the tokenizer, attention, positional encoding, normalization, and activation concepts documented in the Foundations chapter.
-- **Extension** with new models, new backbones, and new evaluation metrics through the YAML configuration system.
-- **Reproducibility audits** of the surveyed architectures, using the pinned dependency stack and the shared data pipeline.
-
-It is the **architecture companion** to the *A Survey of LLM Fine-Tuning Optimization* project — where that repository explains **how to train LLMs efficiently**, this one explains **what modern LLMs are**. Together, the two projects form a coherent reference for the architecture and training sides of modern LLM engineering.
-
-The repository is designed to be forked, extended, and adapted to new domains. It is a **survey as an artefact**: not only a summary of the field, but a working baseline that the field can build on.
+It is the architecture companion to the *A Survey of LLM Fine-Tuning Optimization* project — where that repository explains how to train modern LLMs efficiently, this one explains what modern LLMs are and how their architectural differences manifest under a shared pipeline. Together, the two projects form a coherent reference for the architecture and training sides of modern LLM engineering.
