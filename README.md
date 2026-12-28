@@ -868,12 +868,12 @@ Fine-tuning results (StackSample Q&A, 3 epochs, RTX A4000/A100):
 
 | Model | Technique | Epoch time | Final train loss | Val loss trajectory |
 |---|---|---|---|---|
-| Pythia-410M | Full FT | 18.4 s | 1.77 | 2.60 → 3.20 → 3.08 |
-| GPT-2-medium | Full FT | 35.9 s | 2.08 | 2.79 → 2.88 → 2.92 |
-| Llama-3.1-8B | QLoRA (r=64) | 197.9 s | 1.68 | 2.06 → 2.02 → 2.05 |
-| Qwen3-8B | QLoRA (r=64) | 197.6 s | 1.73 | 2.15 → 2.15 → 2.25 |
+| Pythia-410M | Full FT | 18.4 s | 1.77 | 2.60 -> 3.20 -> 3.08 |
+| GPT-2-medium | Full FT | 35.9 s | 2.08 | 2.79 -> 2.88 -> 2.92 |
+| Llama-3.1-8B | QLoRA (r=64) | 197.9 s | 1.68 | 2.06 -> 2.02 -> 2.05 |
+| Qwen3-8B | QLoRA (r=64) | 197.6 s | 1.73 | 2.15 -> 2.15 -> 2.25 |
 | Phi-3.5-MoE | BF16 LoRA (r=16, q/v) | — | — | (requires ≥ 80 GB) |
-| Phi-3.5-mini | QLoRA (r=16) | 213.9 s | 9.17 | 9.58 → 8.88 → 8.76 |
+| Phi-3.5-mini | QLoRA (r=16) | 213.9 s | 9.17 | 9.58 -> 8.88 -> 8.76 |
 
 ### 4.8 Evaluation Results
 
