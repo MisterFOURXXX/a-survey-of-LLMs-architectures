@@ -20,12 +20,7 @@ This repository is a **reproducible research workbench** for studying, fine-tuni
 - **Large Reasoning Models (LRMs)** (Qwen3-Thinking, DeepSeek-R1-Distill, Phi-4-mini-reasoning)
 - **Small Language Models (SLMs)** (Phi-3.5-mini, Gemma-3-1B, SmolLM3-3B)
 
-Every experiment is driven by a YAML configuration, orchestrated through a single modular Python package, and evaluated with both intrinsic (perplexity) and extrinsic (ROUGE, BLEU, generation-strategy comparison) metrics. The codebase is intentionally small so that each architectural idea can be read end-to-end. The work is positioned as a **systems-level empirical survey of LLM architecture design**: rather than proposing a new model, it characterises the architectural primitives, the fine-tuning pipelines, and the evaluation behaviour of each family under a fixed data pipeline and a fixed evaluation protocol. The repository contributes:
-
-* **Architectural taxonomy:** A mapping of architectural families to the specific design problems they solve.
-* **Component documentation:** Detailed reference covering modern LLM components, including tokenizers, attention variants, positional encodings, normalization, and activation functions.
-* **Unified implementation:** A consistent interface across `transformers` and `peft` that runs every architecture through the same fine-tuning and evaluation pipeline.
-* **Reproducible engineering pipeline:** End-to-end reproducibility through YAML-driven orchestration, chat-template awareness, and a shared evaluation suite.
+Every experiment is driven by a YAML configuration, orchestrated through a single modular Python package, and evaluated with both intrinsic (perplexity) and extrinsic (ROUGE, BLEU, generation-strategy comparison) metrics. The codebase is intentionally small so that each architectural idea can be read end-to-end. The work is positioned as a **systems-level empirical survey of LLM architecture design**: rather than proposing a new model, it characterises the architectural primitives, the fine-tuning pipelines, and the evaluation behaviour of each family under a fixed data pipeline and a fixed evaluation protocol. 
 
 ---
 
@@ -95,11 +90,11 @@ The workbench covers:
 
 Large Language Models have evolved from simple pattern matchers into complex reasoning systems spanning multiple architectural families, yet the architectural design space — dense decoders, Mixture-of-Experts, hybrid SSM–Transformer stacks, reasoning models, and small language models — is typically documented in isolation, with divergent implementations, tokenizers, and evaluation protocols. This makes it difficult to compare architectural primitives and fine-tuning pipelines on a common footing. This repository responds by providing a reproducible, YAML-driven workbench that runs every architectural family through the same data pipeline and evaluation suite so that differences in behaviour are attributable to the architectures themselves.
 
-### 1.2 Objective and Research Gap
+### 1.2 Objective
 
 The objective is to **study, fine-tune, and evaluate modern LLM architectural families** under a fixed backbone, a fixed data pipeline, and a fixed evaluation protocol, and to make the entire survey reproducible through YAML-driven orchestration.
 
-**Primary Objectives:**
+**Objectives:**
 
 - **Architectural Understanding:** Comprehension of core components in Transformer-based LLMs, including attention mechanisms, positional encodings, and normalization layers.
 - **Model Selection:** Guidance on choosing appropriate models for specific NLP tasks based on architectural characteristics.
@@ -107,24 +102,14 @@ The objective is to **study, fine-tune, and evaluate modern LLM architectural fa
 - **Optimization Skills:** Implementation and comparison of various optimization strategies for efficient training.
 - **Evaluation Competence:** Application of comprehensive evaluation metrics to assess model performance.
 
-**Technical Objectives:**
-
-- Implementation of data preprocessing pipelines for LLM training.
-- Configuration and execution of fine-tuning for different model architectures.
-- Optimization of training for memory efficiency and computational performance.
-- Comparison of generation strategies and their impact on output quality.
-- Analysis of model performance across multiple evaluation dimensions.
-
-**Research Gap:** Existing LLM architecture references are either narrative summaries or isolated implementations that lack a shared data pipeline, shared evaluation protocol, and chat-template-aware tokenization. No unified workbench places dense decoders, MoE models, hybrid SSM–Transformer stacks, reasoning models, and small language models on the same fine-tuning and evaluation footing. This repository fills that gap with a modular, YAML-driven empirical survey whose outputs are directly comparable across families.
-
 ### 1.3 Contributions
 
-1. A taxonomy of five architectural families mapped to the design problems they solve (knowledge density, throughput, long context, reasoning, edge deployment).
-2. A documentation of modern LLM components — tokenizers, attention variants, positional encodings, normalization, and activation functions — with the trade-offs of each.
-3. A unified implementation across `transformers` and `peft` that runs every architecture through the same fine-tuning and evaluation pipeline.
-4. A shared data pipeline, chat-template-aware tokenization, and a common evaluation suite covering perplexity, ROUGE, BLEU, and five generation strategies.
-5. A fully reproducible engineering pipeline: YAML-driven orchestration, deep-merged configuration inheritance, and a modular Python package.
-6. An explicit attribution, licensing, and dual-use statement for the dataset, base models, and code.
+The repository contributes:
+
+* **Architectural taxonomy:** A mapping of architectural families to the specific design problems they solve.
+* **Component documentation:** Detailed reference covering modern LLM components, including tokenizers, attention variants, positional encodings, normalization, and activation functions.
+* **Unified implementation:** A consistent interface across `transformers` and `peft` that runs every architecture through the same fine-tuning and evaluation pipeline.
+* **Reproducible engineering pipeline:** End-to-end reproducibility through YAML-driven orchestration, chat-template awareness, and a shared evaluation suite.
 
 ---
 
